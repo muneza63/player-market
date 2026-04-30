@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EuroPlayerMarket - Premium European Football Transfers</title>
+  <style>
+    :root {
+      --primary: #00c853;
+      --dark: #121212;
+      --gray: #1e1e1e;
+      --accent: #ff9800;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--dark);
+      color: #eee;
+      line-height: 1.6;
+    }
+    header {
+      background: #0a0a0a;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 2px solid var(--primary);
+    }
+    nav {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-size: 1.8rem; font-weight: bold; color: var(--primary); }
+    .nav-links a {
+      color: #ddd;
+      text-decoration: none;
+      margin-left: 1.8rem;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--primary); }
+
+    .auth-buttons { display: flex; gap: 12px; }
+    .btn-auth {
+      padding: 10px 22px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-login { background: transparent; color: white; border: 2px solid var(--primary); }
+    .btn-signup { background: var(--primary); color: black; border: none; }
+
+    .hero {
+      background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1624880357913-a8539238245b?q=80&w=2070') center/cover no-repeat;
+      height: 85vh;
+      display: flex;
+      align-items: center;
+      text-align: center;
+    }
+    .hero-content { max-width: 900px; margin: 0 auto; padding: 2rem; }
+    .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; }
+    .hero p { font-size: 1.4rem; margin-bottom: 2rem; }
+
+    .btn {
+      background: var(--primary);
+      color: black;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn:hover { background: #00e676; transform: scale(1.05); }
+
+    section { max-width: 1400px; margin: 0 auto; padding: 4rem 2rem; }
+    h2 { text-align: center; font-size: 2.8rem; margin-bottom: 2.5rem; color: var(--primary); }
+
+    .ai-search {
+      max-width: 800px;
+      margin: 0 auto 3rem;
+      text-align: center;
+    }
+    .ai-search input {
+      width: 100%;
+      padding: 18px 24px;
+      font-size: 1.2rem;
+      background: var(--gray);
+      border: 2px solid #333;
+      border-radius: 50px;
+      color: white;
+      outline: none;
+    }
+    .ai-search input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(0,200,83,0.2);
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+    .player-card {
+      background: var(--gray);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .player-card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 20px 40px rgba(0, 200, 83, 0.25);
+    }
+    .player-card img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+    }
+    .price { font-size: 1.6rem; font-weight: bold; color: var(--primary); margin: 1rem 0; }
+    .btn-negotiate {
+      background: var(--accent);
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    #ai-results {
+      margin-top: 3rem;
+      padding: 2rem;
+      background: #1a1a1a;
+      border-radius: 16px;
+      display: none;
+    }
+    .match-reason {
+      background: rgba(0,200,83,0.1);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      color: #00e676;
+    }
+
+    /* My Purchases */
+    #my-purchases { display: none; }
+    .purchase-header {
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    .purchase-card {
+      background: #1a1a1a;
+      border-left: 6px solid var(--primary);
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .purchase-card img {
+      width: 130px;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    /* Contact Page */
+    #contact-page { display: none; }
+    .contact-form {
+      max-width: 700px;
+      margin: 0 auto;
+      background: #1a1a1a;
+      padding: 40px;
+      border-radius: 16px;
+    }
+    .contact-form input, .contact-form textarea {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 20px;
+      background: #222;
+      border: 1px solid #444;
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+    }
+    .contact-form textarea { min-height: 150px; resize: vertical; }
+
+    .success-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #00c853;
+      color: black;
+      padding: 20px 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,200,83,0.5);
+      z-index: 3000;
+      display: none;
+      max-width: 420px;
+      line-height: 1.6;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: var(--gray);
+      padding: 2.5rem;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+      position: relative;
+    }
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 2rem;
+      cursor: pointer;
+      color: #aaa;
+    }
+    .alert-box {
+      background: #ff9800;
+      color: black;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+      font-weight: 500;
+    }
+    footer {
+      text-align: center;
+      padding: 3rem;
+      background: #0a0a0a;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav>
+      <div class="logo">EuroPlayerMarket</div>
+      <div class="nav-links">
+        <a href="#" onclick="showMarketplace()">Home</a>
+        <a href="#" onclick="showMarketplace()">Marketplace</a>
+        <a href="#" onclick="showMyPurchases()">My Purchases</a>
+        <a href="#" onclick="showContactPage()">Contact</a>
+        <a href="#about">About</a>
+      </div>
+      <div class="auth-buttons">
+        <button class="btn-auth btn-login" onclick="showLoginModal()">Log In</button>
+        <button class="btn-auth btn-signup" onclick="showSignupModal()">Sign Up</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <div class="hero-content">
+      <h1>Find Your Perfect Player</h1>
+      <p>Europe's best football talent. AI-powered search for exact matches.</p>
+      <button class="btn" onclick="showMarketplace()">Explore Marketplace</button>
+    </div>
+  </section>
+
+  <!-- MARKETPLACE -->
+  <section id="market">
+    <h2>Transfer Marketplace</h2>
+    <div class="ai-search">
+      <input type="text" id="ai-query" placeholder="E.g. fast right winger, defensive midfielder..." />
+      <button class="btn" onclick="runAIRecommendation()" style="margin-top:12px;">🔍 Find Players with AI</button>
+    </div>
+    <div id="ai-results"></div>
+    <h2 style="margin-top:4rem;">All Available Players</h2>
+    <div class="players-grid" id="players-grid"></div>
+  </section>
+
+  <!-- My Purchases -->
+  <section id="my-purchases">
+    <h2>My Purchases</h2>
+    <div class="purchase-header">
+      <p><strong>Logged in as:</strong> <span id="user-email" style="color:var(--primary);"></span></p>
+      <p id="purchase-count" style="margin-top:10px;"></p>
+    </div>
+    <div id="purchases-list" class="players-grid"></div>
+    <p id="no-purchases" style="text-align:center; color:#888; display:none;">You haven't bought any players yet.</p>
+  </section>
+
+  <!-- Contact Page -->
+  <section id="contact-page">
+    <h2>Contact Us</h2>
+    <div class="contact-form">
+      <h3 style="margin-bottom:25px; text-align:center;">Get in Touch With Our Team</h3>
+      <input type="text" id="contact-name" placeholder="Your Full Name" required>
+      <input type="email" id="contact-email" placeholder="Your Email" required>
+      <input type="text" id="contact-subject" placeholder="Subject">
+      <textarea id="contact-message" placeholder="Your Message..." required></textarea>
+      <button class="btn" onclick="submitContactForm()" style="width:100%;">Send Message</button>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" style="background:#1a1a1a;">
+    <h2>About Us</h2>
+    <p style="max-width:800px; margin:0 auto; text-align:center;">EuroPlayerMarket is the smartest digital platform for European football transfers.</p>
+  </section>
+
+  <!-- Success Notification -->
+  <div id="success-notification" class="success-notification">
+    <strong>✅ Purchase Successful!</strong><br><br>
+    <strong>Email:</strong> <span id="notif-email"></span><br>
+    <strong>Player:</strong> <span id="notif-player"></span><br>
+    <strong>Club:</strong> <span id="notif-club"></span><br>
+    <strong>Position:</strong> <span id="notif-position"></span><br>
+    <strong>Price Paid:</strong> <span id="notif-price"></span>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeAuthModal('login-modal')">×</span>
+      <h2>Log In</h2>
+      <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••"></div>
+      <button class="btn" style="width:100%;" onclick="loginUser()">Log In</button>
+      <div style="margin-top:15px;">Don't have an account? <a onclick="switchToSignup()" style="color:var(--primary); cursor:pointer;">Sign Up</a></div>
+    </div>
+  </div>
+
+  <!-- Sign Up Modal -->
+  <div id="signup-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeAuthModal('signup-modal')">×</span>
+      <h2>Create Account</h2>
+      <div class="form-group"><label>Full Name</label><input type="text" id="signup-name" placeholder="John Doe"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="signup-email" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="signup-password" placeholder="Create password"></div>
+      <button class="btn" style="width:100%;" onclick="signupUser()">Sign Up</button>
+      <div style="margin-top:15px;">Already have an account? <a onclick="switchToLogin()" style="color:var(--primary); cursor:pointer;">Log In</a></div>
+    </div>
+  </div>
+
+  <!-- Negotiation Modal -->
+  <div id="negotiate-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">×</span>
+      <h2 id="modal-player-name"></h2>
+      <img id="modal-player-img" style="width:100%; max-height:240px; object-fit:cover; border-radius:12px; margin:15px 0;" alt="">
+      <p>Asking Price: <strong id="modal-asking-price"></strong></p>
+      <input type="number" id="offer-input" placeholder="Your offer in €" style="width:100%; padding:14px; margin:15px 0; background:#222; color:white; border:none; border-radius:8px;">
+      <button class="btn" onclick="submitOffer()" style="width:100%;">Submit Offer</button>
+      <p id="negotiation-result" style="margin-top:20px; min-height:50px; font-weight:bold;"></p>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 EuroPlayerMarket • AI-Powered Player Trading Platform</p>
+  </footer>
+
+  <script>
+    const players = [
+      { id:1, name:"Lamine Yamal", club:"FC Barcelona", position:"RW", age:18, price:120000000, img:"yamal.webp", specialties: ["young", "right winger", "pace", "dribbling", "flair"] },
+      { id:2, name:"Kylian Mbappé", club:"Real Madrid", position:"ST", age:27, price:180000000, img:"mbape.jpg", specialties: ["striker", "pace", "goal scorer"] },
+      { id:3, name:"Erling Haaland", club:"Manchester City", position:"ST", age:25, price:150000000, img:"haland.jpg", specialties: ["striker", "goal scorer", "power"] },
+      { id:4, name:"Jude Bellingham", club:"Real Madrid", position:"CM", age:22, price:110000000, img:"belli.webp", specialties: ["midfielder", "young", "box to box"] },
+      { id:5, name:"Vinícius Júnior", club:"Real Madrid", position:"LW", age:25, price:130000000, img:"vin.png", specialties: ["left winger", "pace", "dribbling"] },
+      { id:6, name:"Declan Rice", club:"Arsenal", position:"DM", age:27, price:85000000, img:"rice.avif", specialties: ["defensive midfielder", "tackling"] },
+      { id:7, name:"Harry Kane", club:"Bayern Munich", position:"ST", age:32, price:65000000, img:"kane.jpg", specialties: ["striker", "set pieces"] },
+      { id:8, name:"Mohamed Salah", club:"Liverpool", position:"RW", age:33, price:45000000, img:"sala.jpg", specialties: ["right winger", "goal scorer"] },
+      { id:9, name:"Pedri", club:"FC Barcelona", position:"CM", age:23, price:95000000, img:"pedri.jpg", specialties: ["midfielder", "young", "technique"] },
+      { id:10, name:"Bukayo Saka", club:"Arsenal", position:"RW", age:24, price:105000000, img:"saka.jpg", specialties: ["right winger", "young"] },
+      { id:11, name:"William Saliba", club:"Arsenal", position:"CB", age:25, price:70000000, img:"saliba.jpg", specialties: ["centre back", "defender"] },
+      { id:12, name:"Thibaut Courtois", club:"Real Madrid", position:"GK", age:33, price:35000000, img:"coutois.jpg", specialties: ["goalkeeper"] }
+    ];
+
+    let isLoggedIn = false;
+    let currentUserEmail = "";
+    let myPurchases = [];
+
+    function renderPlayers() {
+      const grid = document.getElementById('players-grid');
+      grid.innerHTML = '';
+      players.forEach(player => {
+        const card = document.createElement('div');
+        card.className = 'player-card';
+        card.innerHTML = `
+          <img src="${player.img}" alt="${player.name}" onerror="this.src='https://via.placeholder.com/320x280/1e1e1e/00c853?text=${encodeURIComponent(player.name)}'">
+          <div class="card-body">
+            <h3>${player.name}</h3>
+            <div class="info">${player.club} • ${player.position} • ${player.age} years</div>
+            <div class="price">€${(player.price / 1000000).toFixed(0)}M</div>
+            <button class="btn btn-negotiate" onclick="attemptNegotiate(${player.id})">Negotiate</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function attemptNegotiate(id) {
+      if (!isLoggedIn) {
+        alert("🔒 You must log in or sign up before negotiating for a player.");
+        showLoginModal();
+        return;
+      }
+      openNegotiate(id);
+    }
+
+    let currentPlayer = null;
+    function openNegotiate(id) {
+      currentPlayer = players.find(p => p.id === id);
+      document.getElementById('modal-player-name').textContent = currentPlayer.name;
+      document.getElementById('modal-player-img').src = currentPlayer.img;
+      document.getElementById('modal-asking-price').textContent = `€${(currentPlayer.price / 1000000).toFixed(0)}M`;
+      document.getElementById('offer-input').value = '';
+      document.getElementById('negotiation-result').innerHTML = '';
+      document.getElementById('negotiate-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('negotiate-modal').style.display = 'none';
+    }
+
+    function submitOffer() {
+      const offer = parseInt(document.getElementById('offer-input').value);
+      const resultEl = document.getElementById('negotiation-result');
+
+      if (!offer || offer < 500000) {
+        resultEl.innerHTML = `<span style="color:#f44336;">Please enter a realistic offer.</span>`;
+        return;
+      }
+
+      const asking = currentPlayer.price;
+      const perc = (offer / asking) * 100;
+
+      if (perc >= 82) {
+        myPurchases.push({
+          ...currentPlayer,
+          purchaseDate: new Date().toLocaleDateString()
+        });
+        showPurchaseSuccess(currentPlayer);
+        setTimeout(closeModal, 1500);
+      } else if (perc >= 60) {
+        resultEl.innerHTML = `🤝 Seller counter-offered €${Math.round(asking * 0.75 / 1000000)}M`;
+      } else {
+        resultEl.innerHTML = `<span style="color:#f44336;">Offer rejected — too low.</span>`;
+      }
+    }
+
+    function showPurchaseSuccess(player) {
+      const notif = document.getElementById('success-notification');
+      document.getElementById('notif-email').textContent = currentUserEmail || "user@example.com";
+      document.getElementById('notif-player').textContent = player.name;
+      document.getElementById('notif-club').textContent = player.club;
+      document.getElementById('notif-position').textContent = player.position;
+      document.getElementById('notif-price').textContent = `€${(player.price / 1000000).toFixed(0)}M`;
+      notif.style.display = 'block';
+      setTimeout(() => notif.style.display = 'none', 7000);
+    }
+
+    function showMyPurchases() {
+      if (!isLoggedIn) {
+        alert("Please log in to view your purchases.");
+        showLoginModal();
+        return;
+      }
+      hideAllSections();
+      document.getElementById('my-purchases').style.display = 'block';
+
+      document.getElementById('user-email').textContent = currentUserEmail || "user@example.com";
+      document.getElementById('purchase-count').innerHTML = `<strong>Total Players Bought:</strong> ${myPurchases.length}`;
+
+      const container = document.getElementById('purchases-list');
+      container.innerHTML = '';
+
+      if (myPurchases.length === 0) {
+        document.getElementById('no-purchases').style.display = 'block';
+        return;
+      }
+      document.getElementById('no-purchases').style.display = 'none';
+
+      myPurchases.forEach(player => {
+        const card = document.createElement('div');
+        card.className = 'purchase-card';
+        card.innerHTML = `
+          <img src="${player.img}" alt="${player.name}" onerror="this.src='https://via.placeholder.com/320x280/1e1e1e/00c853?text=${encodeURIComponent(player.name)}'">
+          <div>
+            <h3>${player.name}</h3>
+            <p><strong>Club:</strong> ${player.club} • <strong>Position:</strong> ${player.position}</p>
+            <p><strong>Age:</strong> ${player.age} years</p>
+            <p><strong>Price Paid:</strong> <span style="color:var(--primary);">€${(player.price / 1000000).toFixed(0)}M</span></p>
+            <small>Purchased on: ${player.purchaseDate}</small>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function showContactPage() {
+      hideAllSections();
+      document.getElementById('contact-page').style.display = 'block';
+    }
+
+    function hideAllSections() {
+      document.getElementById('market').style.display = 'none';
+      document.getElementById('my-purchases').style.display = 'none';
+      document.getElementById('contact-page').style.display = 'none';
+    }
+
+    function showMarketplace() {
+      hideAllSections();
+      document.getElementById('market').style.display = 'block';
+    }
+
+    function submitContactForm() {
+      const name = document.getElementById('contact-name').value.trim();
+      if (name) {
+        alert(`Thank you, ${name}! Your message has been received. We will reply soon.`);
+        document.getElementById('contact-name').value = '';
+        document.getElementById('contact-email').value = '';
+        document.getElementById('contact-subject').value = '';
+        document.getElementById('contact-message').value = '';
+        showMarketplace();
+      } else {
+        alert("Please enter your name.");
+      }
+    }
+
+    // Auth Functions
+    function showLoginModal() { document.getElementById('login-modal').style.display = 'flex'; }
+    function showSignupModal() { document.getElementById('signup-modal').style.display = 'flex'; }
+    function closeAuthModal(id) { document.getElementById(id).style.display = 'none'; }
+    function switchToSignup() { closeAuthModal('login-modal'); setTimeout(showSignupModal, 300); }
+    function switchToLogin() { closeAuthModal('signup-modal'); setTimeout(showLoginModal, 300); }
+
+    function loginUser() {
+      isLoggedIn = true;
+      currentUserEmail = document.getElementById('login-email').value || "user@example.com";
+      alert(`✅ Successfully logged in as ${currentUserEmail}`);
+      closeAuthModal('login-modal');
+    }
+
+    function signupUser() {
+      isLoggedIn = true;
+      currentUserEmail = document.getElementById('signup-email').value || "user@example.com";
+      alert(`🎉 Account created successfully!\nEmail: ${currentUserEmail}`);
+      closeAuthModal('signup-modal');
+    }
+
+    function runAIRecommendation() {
+      const query = document.getElementById('ai-query').value.toLowerCase().trim();
+      const resultsDiv = document.getElementById('ai-results');
+      if (!query) { resultsDiv.style.display = 'none'; return; }
+
+      const matches = players.filter(player => {
+        const text = (player.name + " " + player.position + " " + player.specialties.join(" ")).toLowerCase();
+        return query.split(" ").some(word => text.includes(word));
+      });
+
+      let html = `<h3 style="text-align:center; margin-bottom:2rem;">AI Recommendations for "<strong>${query}</strong>"</h3>`;
+      if (matches.length === 0) {
+        html += `<p style="text-align:center; color:#ff9800;">No exact match found.</p>`;
+      } else {
+        html += `<div class="players-grid">`;
+        matches.forEach(player => {
+          const reason = player.specialties.filter(s => query.includes(s)).join(", ") || "Strong match";
+          html += `
+            <div class="player-card">
+              <img src="${player.img}" alt="${player.name}" onerror="this.src='https://via.placeholder.com/320x280/1e1e1e/00c853?text=${encodeURIComponent(player.name)}'">
+              <div class="card-body">
+                <h3>${player.name}</h3>
+                <div class="info">${player.club} • ${player.position} • Age ${player.age}</div>
+                <div class="price">€${(player.price / 1000000).toFixed(0)}M</div>
+                <div class="match-reason">✓ ${reason}</div>
+                <button class="btn btn-negotiate" onclick="attemptNegotiate(${player.id})">Negotiate</button>
+              </div>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+      resultsDiv.innerHTML = html;
+      resultsDiv.style.display = 'block';
+      resultsDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Initialize
+    window.onload = () => {
+      renderPlayers();
+      document.getElementById('ai-query').addEventListener('keypress', e => {
+        if (e.key === 'Enter') runAIRecommendation();
+      });
+    };
+  </script>
+</body>
+</html>
